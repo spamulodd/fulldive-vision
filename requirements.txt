@@ -1,0 +1,14 @@
+torch>=2.2
+torchvision
+mne>=1.6
+numpy
+scipy
+scikit-learn
+matplotlib
+tqdm
+h5py
+pillow
+requests
+osfclient
+einops
+open-clip-torch

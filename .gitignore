@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+*.egg-info/
+
+# local data & caches (multi-GB)
+E:/
+**/fulldive-vision-data/
+**/things-eeg2/
+**/cache/
+*.npy
+*.part
+
+# model weights (regenerate via scripts)
+*.pt
+*.pth
+*.ckpt
+reports/CHAMPION.pt
+reports/*.pt
+
+# noisy run logs
+reports/*.log
+*.log
+
+# upstream clones (link instead of vendoring)
+third_party/
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db

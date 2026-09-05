@@ -1,0 +1,284 @@
+{
+  "subject": "sub-01",
+  "device": "cuda",
+  "eeg_train_shape": [
+    16540,
+    17,
+    80
+  ],
+  "eeg_test_shape": [
+    200,
+    17,
+    80
+  ],
+  "epochs": 25,
+  "best": {
+    "epoch": 10,
+    "loss": 2.746721313905346,
+    "n": 200,
+    "chance_top1": 0.005,
+    "top1": 0.12,
+    "top5": 0.295,
+    "median_rank": 16.0,
+    "mean_rank": 30.63
+  },
+  "chance_top1_pct": 0.5,
+  "fulldive_scorecard": {
+    "eeg_retrieval_normalized_0_1": 0.2323,
+    "fulldive_vision_read_readiness_pct_estimate": 1.86,
+    "notes": "Score reflects non-invasive EEG image-identification only. Naturalistic FullDive vision requires orders of magnitude more spatial/temporal bandwidth than scalp EEG provides."
+  },
+  "seconds": 61.6,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 4.083531626435214,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.015,
+      "top5": 0.07,
+      "median_rank": 58.5,
+      "mean_rank": 69.305
+    },
+    {
+      "epoch": 2,
+      "loss": 3.864926593248234,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.02,
+      "top5": 0.085,
+      "median_rank": 44.5,
+      "mean_rank": 55.445
+    },
+    {
+      "epoch": 3,
+      "loss": 3.6241488447485044,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.025,
+      "top5": 0.13,
+      "median_rank": 33.5,
+      "mean_rank": 48.385
+    },
+    {
+      "epoch": 4,
+      "loss": 3.4565816064213597,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.04,
+      "top5": 0.165,
+      "median_rank": 26.5,
+      "mean_rank": 38.295
+    },
+    {
+      "epoch": 5,
+      "loss": 3.3159175270287564,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.085,
+      "top5": 0.195,
+      "median_rank": 23.0,
+      "mean_rank": 36.02
+    },
+    {
+      "epoch": 6,
+      "loss": 3.198345703672069,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.09,
+      "top5": 0.235,
+      "median_rank": 20.0,
+      "mean_rank": 33.41
+    },
+    {
+      "epoch": 7,
+      "loss": 3.089944614920505,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.085,
+      "top5": 0.24,
+      "median_rank": 20.0,
+      "mean_rank": 31.38
+    },
+    {
+      "epoch": 8,
+      "loss": 2.976768880851509,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.075,
+      "top5": 0.23,
+      "median_rank": 20.0,
+      "mean_rank": 36.08
+    },
+    {
+      "epoch": 9,
+      "loss": 2.8640797470891197,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.09,
+      "top5": 0.265,
+      "median_rank": 18.0,
+      "mean_rank": 29.575
+    },
+    {
+      "epoch": 10,
+      "loss": 2.746721313905346,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.12,
+      "top5": 0.295,
+      "median_rank": 16.0,
+      "mean_rank": 30.63
+    },
+    {
+      "epoch": 11,
+      "loss": 2.6177714730418007,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.09,
+      "top5": 0.275,
+      "median_rank": 17.0,
+      "mean_rank": 29.48
+    },
+    {
+      "epoch": 12,
+      "loss": 2.49508344295413,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.08,
+      "top5": 0.265,
+      "median_rank": 16.0,
+      "mean_rank": 32.89
+    },
+    {
+      "epoch": 13,
+      "loss": 2.358428712039031,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.075,
+      "top5": 0.295,
+      "median_rank": 21.0,
+      "mean_rank": 31.96
+    },
+    {
+      "epoch": 14,
+      "loss": 2.2232726165490555,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.09,
+      "top5": 0.26,
+      "median_rank": 19.0,
+      "mean_rank": 31.05
+    },
+    {
+      "epoch": 15,
+      "loss": 2.086279185243355,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.075,
+      "top5": 0.22,
+      "median_rank": 17.5,
+      "mean_rank": 32.585
+    },
+    {
+      "epoch": 16,
+      "loss": 1.955460443515186,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.085,
+      "top5": 0.26,
+      "median_rank": 20.0,
+      "mean_rank": 34.92
+    },
+    {
+      "epoch": 17,
+      "loss": 1.8287644797517348,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.07,
+      "top5": 0.23,
+      "median_rank": 21.0,
+      "mean_rank": 35.29
+    },
+    {
+      "epoch": 18,
+      "loss": 1.7130427540734756,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.08,
+      "top5": 0.24,
+      "median_rank": 20.5,
+      "mean_rank": 37.855
+    },
+    {
+      "epoch": 19,
+      "loss": 1.6013844161070594,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.1,
+      "top5": 0.255,
+      "median_rank": 17.0,
+      "mean_rank": 29.47
+    },
+    {
+      "epoch": 20,
+      "loss": 1.4955314656560734,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.07,
+      "top5": 0.19,
+      "median_rank": 23.0,
+      "mean_rank": 41.99
+    },
+    {
+      "epoch": 21,
+      "loss": 1.4054990591004837,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.085,
+      "top5": 0.215,
+      "median_rank": 19.0,
+      "mean_rank": 34.535
+    },
+    {
+      "epoch": 22,
+      "loss": 1.3209020643271216,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.04,
+      "top5": 0.22,
+      "median_rank": 20.5,
+      "mean_rank": 36.61
+    },
+    {
+      "epoch": 23,
+      "loss": 1.2520762940709904,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.055,
+      "top5": 0.18,
+      "median_rank": 22.5,
+      "mean_rank": 35.99
+    },
+    {
+      "epoch": 24,
+      "loss": 1.179049285807351,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.065,
+      "top5": 0.22,
+      "median_rank": 22.0,
+      "mean_rank": 37.34
+    },
+    {
+      "epoch": 25,
+      "loss": 1.114273453636687,
+      "n": 200,
+      "chance_top1": 0.005,
+      "top1": 0.095,
+      "top5": 0.23,
+      "median_rank": 19.0,
+      "mean_rank": 36.375
+    }
+  ]
+}
