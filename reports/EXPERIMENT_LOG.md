@@ -8,14 +8,14 @@ from scalp EEG — then converting that into a FullDive readiness number.
 
 That is more useful than most THINGS-EEG papers for NerveGear planning because:
 - papers optimize leaderboard top-1 and stop;
-- we keep top-1 **and** say what it means for immersive vision (currently ~2%);
+- we keep top-1 **and** report a conservative FullDive readiness heuristic (currently ~6.0% for the NICE v1 champion; ~1.9% for the initial baseline);
 - every failed idea is logged with a reason, so we do not pretend progress.
 
 ## Baseline (v1)
 
 - Model: shallow Conv1d → CLIP
 - Data: averaged training reps only
-- Result: **top1=12.0%**, top5=29.5%, med_rank=16 (chance 0.5%)
+- Result: **top1=12.0%**, top5=29.5%, med_rank=16, mean_rank=30.63 (chance 0.5%, 61.6s)
 - Failure: after epoch 10 loss kept falling but test top1 collapsed → **overfit**
 
 ## v2 (done)
@@ -62,11 +62,13 @@ Loaded v4 weights, continued: **top1=19.5%** (+0.5pp). Champion +5pp rule failed
 ## SOTA NICE v1 (done) — big jump
 
 Architecture swap to NICE TSConv + Proj_eeg/Proj_img, **64-channel** data.
-Best epoch 50: **top1=37.5%** (+18pp vs 19.5%), top5=72.5%, top10=86%, med_rank=2.
+Best epoch 50: **top1=37.5%** (+18pp vs 19.5%), top5=72.5%, top10=86.0%, med_rank=2, mean_rank=6.01 (115.6s).
+FullDive vision-read estimate: **5.98%**.
 Now in ATM/mid-SOTA band; next levers: ViT-L CLIP, 250Hz preprocess, ATM/iTransformer.
 
 ## SOTA NICE v2 ViT-L (done) — regression
 
-ViT-L-14 features + multi-subject warm-start from champion.
-Best **top1=23.5%** (−14pp vs champion). Stronger CLIP alone did not help under this
+ViT-L-14 features + multi-subject (`sub-01`, `sub-02`) warm-start from champion.
+Best epoch 3: **top1=23.5%** (−14pp vs champion), top5=51.5%, top10=69.0%, med_rank=5, mean_rank=11.66 (130.6s).
+FullDive vision-read estimate: **3.72%**. Stronger CLIP alone did not help under this
 protocol; champion remains NICE v1 @ 37.5%.

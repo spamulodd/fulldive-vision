@@ -1,42 +1,37 @@
-# Как это приближает к «передаче сигналов мозга → картинка»
+# Plain-Language Overview: EEG-to-Image Retrieval
 
-## Две разные вещи (путали их)
+## Two Metrics That Are Easy to Confuse
 
-1. **Угадывание картинки (top-1 / top-5)**  
-   Модель смотрит на EEG и говорит: «это была картинка №17 из 200».  
-   Сейчас лучшее: **18.5% top-1**, **46% top-5**.  
-   Это прямой ответ: *насколько верно прочитали «что показали»*.
+1. **Image retrieval accuracy (`top-1` / `top-5`)**  
+   Given a short window of scalp EEG recorded while a subject viewed an image, the model ranks 200 unseen candidate images and predicts which one was shown.  
+   Current best result (**NICE v1, 64-channel, ViT-B/32**): **37.5% top-1**, **72.5% top-5**, **86.0% top-10**, **median rank 2 / 200** (random chance is 0.5% top-1 / 2.5% top-5).  
+   This directly measures *how accurately the model decodes what the subject saw*.
 
-2. **FullDive Vision Read (~3%)**  
-   Отдельная грубая оценка: «а насколько это близко к полному зрению как в SAO».  
-   Она специально занижена, потому что угадать 1 фото из 200 ≠ видеть мир 60 кадров/с.  
-   На неё пока можно почти не смотреть, если тебя интересует именно «угадали картинку или нет».
+2. **FullDive vision-read readiness estimate (~6.0%)**  
+   A deliberately conservative engineering heuristic that maps discrete 200-way image identification onto a hypothetical continuous, immersive visual interface.  
+   It stays in the single digits because identifying 1 static image out of 200 is orders of magnitude simpler than reconstructing naturalistic, high-frame-rate vision.
 
-## Как исследование двигает технологию «мозг → изображение»
+## How This Moves Brain-to-Image Research Forward
 
-Цепочка технологии такая:
+The decoding pipeline follows four stages:
 
+```text
+image on screen
+    -> visual cortex response
+    -> scalp EEG recording (non-invasive sensors)
+    -> neural encoder mapping EEG -> semantic image space (CLIP)
 ```
-картинка на экране
-    → мозг (зрительная кора) реагирует
-    → датчики снимают сигнал (у нас EEG)
-    → ИИ переводит сигнал в описание/картинку
-```
 
-Мы тренируем **переводчик EEG → смысл картинки (CLIP)**.  
-Чем выше top-1/top-5 — тем лучше этот переводчик понимает зрительный код мозга.
+This repository trains the **EEG-to-CLIP translator**. Higher `top-1` / `top-5` retrieval indicates that the encoder extracts more reliable semantic structure from noisy scalp recordings.
 
-Это ещё не «передача в мозг» (Write) и не шлем FullDive.  
-Но это обязательный первый кирпич: **научиться читать зрительный сигнал**.  
-Без чтения Write строить бессмысленно.
+This is **Read** (decoding visual stimuli), not **Write** (sensory stimulation) and not a complete immersive BCI system. Reliable signal reading is a prerequisite before evaluating any higher-level visual interface.
 
-## Что такое multi-subject
+## What Multi-Subject Training Means
 
-**Subject** = один человек в датасете (sub-01, sub-02, …).
+- **Subject** = one participant in the dataset (`sub-01`, `sub-02`, `sub-03`, ...).
+- **Multi-subject training** = train a shared encoder across several participants on the same image set:
+  - each participant has individual skull geometry, sensor noise, and EEG variance;
+  - pooling subjects encourages representations tied to *shared visual semantics* rather than single-subject artifacts;
+  - the encoder is then evaluated (and optionally fine-tuned) on the target subject.
 
-**Multi-subject** = учим модель на нескольких людях сразу:
-- один человек смотрит «собаку» — у него свой шум и свой стиль EEG;
-- трое смотрят те же картинки — модель ловит *общее* «как мозг кодирует собаку», а не привычки одного человека;
-- потом чуть доучиваем на том человеке, кого тестируем.
-
-Это всё ещё **зрение**, тот же THINGS-EEG2, не осязание.
+In this repo, multi-subject pretraining yielded a small gain on the 17-channel EEGNet track (`v3` 18.5% -> `v4` 19.0% top-1), while switching to the 64-channel NICE TSConv architecture produced the decisive jump to **37.5% top-1**.

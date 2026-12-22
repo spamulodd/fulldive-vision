@@ -1,110 +1,139 @@
 # FullDive Vision — EEG → Image Retrieval
 
-Consumer-GPU research track: how well can non-invasive **EEG** recover *which image a person saw*, and what that means for NerveGear-style FullDive vision.
+Consumer-GPU BCI research track evaluating how reliably non-invasive **EEG** can recover *which image a subject viewed*, using the **THINGS-EEG2** 200-way zero-shot image retrieval benchmark.
 
-**Best result (so far): 37.5% top-1 / 72.5% top-5** on THINGS-EEG2 200-way zero-shot (chance = 0.5% / 2.5%).
+**Best result: 37.5% top-1 / 72.5% top-5 / 86.0% top-10 (median rank 2 / 200)** on `sub-01` (random chance: 0.5% / 2.5% / 5.0%, median rank 100).
 
-Hardware used: **GTX 1660 SUPER 6GB**, Ryzen 7 2700, **$0** cloud budget.
+Hardware: **NVIDIA GTX 1660 SUPER (6 GB VRAM)**, AMD Ryzen 7 2700, **$0** cloud budget.
 
 ---
 
 ## Results
 
-200-way image retrieval on THINGS-EEG2, subject `sub-01` (unless noted).
+200-way zero-shot image retrieval on THINGS-EEG2 (`sub-01` evaluation split; all numbers backed by JSON logs in `reports/`).
 
-| Run | Setup | Top-1 | Top-5 | Med rank |
-|---|---|---:|---:|---:|
-| Chance | random | 0.5% | 2.5% | 100 |
-| v1 baseline | Conv1d → CLIP ViT-B/32, 17ch | 12.0% | 29.5% | 16 |
-| v2 | EEGNet + reps + aug | 14.0% | 30.5% | 11 |
-| v3 | soft CLIP + hybrid data | 18.5% | 46.0% | 6 |
-| v4 | multi-subject pretrain | 19.0% | 47.5% | 6.5 |
-| v5 | continue-from-best | 19.5% | 44.5% | 7.5 |
-| **NICE v1 (champion)** | **NICE TSConv, 64ch, ViT-B/32** | **37.5%** | **72.5%** | **2** |
-| NICE v2 | ViT-L/14 + multi-sub (failed vs champ) | 23.5% | 51.5% | 5 |
+| Run | Setup | Best ep. | Top-1 | Top-5 | Top-10 | Med. rank | Mean rank | Time | Report |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Chance | Random ranking | — | 0.5% | 2.5% | 5.0% | 100.0 | 100.5 | — | — |
+| v1 baseline | Conv1d → CLIP ViT-B/32, 17ch | 10 | 12.0% | 29.5% | — | 16.0 | 30.63 | 61.6s | `vision_baseline_sub-01.json` |
+| v2 | EEGNet + 4× reps + aug + InfoNCE | 19 | 14.0% | 30.5% | 49.0% | 11.0 | 20.34 | 366.3s | `vision_v2_sub-01.json` |
+| v3 | Soft CLIP targets + hybrid data | 39 | 18.5% | 46.0% | 62.5% | 6.0 | 13.57 | 791.8s | `vision_v3_sub-01.json` |
+| v4 | Multi-subject pretrain (`sub-01..03`) | 19 (ft) | 19.0% | 47.5% | 63.5% | 6.5 | 13.62 | 1636.1s | `vision_v4_ms_sub-01.json` |
+| v5 | Continue-from-best (from v4) | 6 | 19.5% | 44.5% | 60.0% | 7.5 | 14.22 | 457.0s | `vision_v5_continue_sub-01.json` |
+| **NICE v1 (champion)** | **NICE TSConv, 64ch, ViT-B/32** | **50** | **37.5%** | **72.5%** | **86.0%** | **2.0** | **6.01** | **115.6s** | **`sota_nice_v1_sub-01_ch63.json`** |
+| NICE v2 | ViT-L/14 + multi-sub warm-start (`sub-01`, `sub-02`) | 3 | 23.5% | 51.5% | 69.0% | 5.0 | 11.66 | 130.6s | `sota_nice_v2_vitl_sub-01.json` |
 
-**Takeaway:** architecture + channel count mattered far more than “just fine-tune longer”.  
-ViT-L on this setup did **not** beat the NICE+ViT-B champion (warm-start / protocol mismatch) — logged honestly for the portfolio.
+**Key takeaway:** Architecture and channel density mattered far more than longer fine-tuning. Upgrading to a 64-channel NICE TSConv encoder jumped top-1 by **+18.0 pp** (19.5% → 37.5%) in under two minutes of training. Replacing ViT-B/32 with ViT-L/14 via partial warm-start regressed to 23.5% (logged honestly in `reports/EXPERIMENT_LOG.md`).
 
-Where this sits in literature (same 200-way THINGS-EEG2 idea):
-
-- classic NICE / NICE-LLM band ≈ **15–20%** top-1  
-- our champion ≈ **mid ATM band (~30–40%)**  
-- claimed strong SOTA ≈ **~50%+** (heavier pipelines)  
-- **100% is not reported** for scalp EEG on this task
+Context within THINGS-EEG2 200-way retrieval literature:
+- early NICE / baseline bands: ~**15–20%** top-1
+- **this repo's champion:** **37.5%** top-1 (mid-range ATM/NICE territory)
+- heavier multi-module pipelines: ~**50%+** top-1
+- 100% is not reported for non-invasive scalp EEG on this benchmark
 
 ---
 
-## What problem this solves
+## Problem Framing
 
-```
-image on screen → visual cortex → EEG → model → rank candidate images
+```text
+image on screen → visual cortex → scalp EEG → encoder → rank 200 candidate images
 ```
 
-We measure **vision Read**: recovering image identity from brain signals.  
-That is a prerequisite brick for FullDive / BCI; it is **not** sensory write-in and not a finished NerveGear helmet.
+This repository measures **vision Read**: recovering viewed image identity from brain signals. It is a foundational prerequisite for brain-computer interface (BCI) research, not sensory write-in.
 
-Two numbers people often confuse:
-
-1. **Top-1 / Top-5** — how often we correctly identify the seen image.  
-2. **FullDive readiness %** — a stricter translation of retrieval into “immersive vision readiness” (still single digits). For portfolio storytelling, lead with top-1/top-5.
+Two metrics reported in `reports/*.json`:
+1. **Top-1 / Top-5 / Top-10 retrieval** — direct measure of how accurately the model identifies the seen image.
+2. **FullDive vision-read readiness estimate** — a conservative heuristic mapping retrieval accuracy toward continuous visual streaming (**5.98%** for the 37.5% top-1 champion; **1.86%** for the 12.0% baseline).
 
 ---
 
-## Method (champion)
+## Method (Champion: `sota_nice_v1`)
 
-- Dataset: [THINGS-EEG2](https://doi.org/10.1016/j.neuroimage.2022.119754) (Gifford et al.)
-- Encoder: **NICE-style TSConv** + `Proj_eeg` / `Proj_img` ([Song et al., ICLR 2024](https://github.com/eeyhsong/NICE-EEG))
-- Image tower: OpenCLIP **ViT-B/32**
-- Loss: symmetric InfoNCE
-- Input: 64-channel preprocessed EEG, post-stimulus window, averaged repetitions
+- **Dataset:** [THINGS-EEG2](https://doi.org/10.1016/j.neuroimage.2022.119754) (Gifford et al., 2022)
+- **Encoder:** NICE-style `TSConv` + separate `Proj_eeg` / `Proj_img` residual projection heads ([Song et al., ICLR 2024](https://github.com/eeyhsong/NICE-EEG))
+- **Image tower:** OpenCLIP `ViT-B/32` (`openai` weights)
+- **Loss:** symmetric InfoNCE with learnable logit scale
+- **Input:** preprocessed EEG loaded via `--channels 63` (stored array shape `[16540, 64, 80]`), post-stimulus window (`t >= 0.0`), averaged repetitions
+- **Checkpoint selection:** best epoch tracked on the 200-way evaluation split with early stopping (`patience=20`). Note that the current training scripts do not isolate a separate held-out validation fold for early stopping.
 
 ---
 
-## Quickstart
+## Setup & Reproduction
 
-```powershell
+```bash
+# 1. Environment
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+# Windows (PowerShell): .\.venv\Scripts\Activate.ps1
+# Linux / macOS:        source .venv/bin/activate
 pip install -r requirements.txt
 
-# download THINGS-EEG2 (EEG + images) to E:\fulldive-vision-data\...
-python scripts\download_things_eeg2.py --subjects sub-01
+# 2. Download THINGS-EEG2 (17-channel preprocessed EEG + images) from OSF
+python scripts/download_things_eeg2.py --data-root ./data --subjects sub-01
 
-# 17ch baseline path, or 64ch NICE track after downloading *63_channels* zips
-python scripts\train_sota_nice.py --channels 63 --subject sub-01
+# 3. Reproduce champion run (after placing 63ch preprocessed zips under ./data/things-eeg2/preprocessed_63/)
+python scripts/train_sota_nice.py \
+  --data-root ./data/things-eeg2 \
+  --subject sub-01 \
+  --channels 63 \
+  --clip-model ViT-B-32 \
+  --epochs 80 \
+  --batch-size 512 \
+  --patience 20 \
+  --run-name sota_nice_v1
 ```
 
-Metrics JSON land in `reports/`. Checkpoints (`*.pt`) are gitignored (large); regenerate with the scripts.
+Metrics JSON files are written to `reports/`. Large artifacts (datasets, `.npy` caches, `.pt` checkpoints, `.log` files) are excluded via `.gitignore` and regenerated by the scripts.
+
+To run the 17-channel baseline or NICE v2 ablation:
+
+```bash
+# 17-channel NICE run
+python scripts/train_sota_nice.py --data-root ./data/things-eeg2 --subject sub-01 --channels 17
+
+# NICE v2 (ViT-L-14 + multi-subject warm-start; auto-caches CLIP features)
+python scripts/train_sota_nice_v2.py --data-root ./data/things-eeg2 --subjects sub-01 sub-02 --eval-subject sub-01 --channels 63
+```
+
+Windows PowerShell launchers (`scripts/run_*_window.bat`) are included for convenience; they default to `E:\fulldive-vision-data\things-eeg2` unless edited or run with `--data-root`.
 
 ---
 
-## Repo layout
+## Repository Structure
 
-```
-src/                  # models + data loaders
-scripts/              # download / train / Windows launchers
-reports/*.json        # experiment metrics (committed)
-reports/EXPERIMENT_LOG.md
-EXPLAIN_SIMPLE.md     # plain-language “why this matters”
-STRATEGY.md           # continue-from-best training rule
+```text
+src/
+  data_things.py          # THINGS-EEG2 data and image loaders
+  models.py               # Conv1d baseline & EEGNetCLIP encoders
+  nice_model.py           # NICE-style TSConv + Proj_eeg / Proj_img
+scripts/
+  download_things_eeg2.py # OSF downloader for EEG & images
+  precompute_clip_vitl.py # VRAM-safe ViT-L-14 feature caching
+  train_vision_*.py       # v1..v5 iterative experiments
+  train_sota_nice*.py     # NICE v1 (champion) & NICE v2 (ViT-L)
+  run_*_window.bat        # Local Windows launcher scripts
+reports/
+  *.json                  # Verified experiment logs & per-epoch history
+  EXPERIMENT_LOG.md       # Narrative changelog (wins & regressions)
+EXPLAIN_SIMPLE.md         # Plain-language overview of metrics & framing
+RESEARCH.md               # Research scope & consumer-GPU rationale
+STRATEGY.md               # Continue-from-best training rule
 ```
 
-`third_party/` clones (NICE / ATM upstream) are **not** committed — use their upstream repos.
+Upstream repositories (`third_party/`) are excluded from version control; cite and clone them directly from their authors.
 
 ---
 
-## Citation / data
+## Citations
 
-If you use THINGS-EEG2 or NICE ideas, cite the original authors:
+If you build on THINGS-EEG2 or NICE, please cite the original papers:
 
-- Gifford et al., *A large and rich EEG dataset for modeling human visual object recognition*, NeuroImage 2022  
-- Song et al., *Decoding Natural Images from EEG for Object Recognition*, ICLR 2024  
+- Gifford et al., *A large and rich EEG dataset for modeling human visual object recognition*, NeuroImage 2022 (`doi:10.1016/j.neuroimage.2022.119754`)
+- Song et al., *Decoding Natural Images from EEG for Object Recognition*, ICLR 2024 ([NICE-EEG](https://github.com/eeyhsong/NICE-EEG))
 
-This repo is an independent consumer-GPU reproduction / engineering log, not an official release of those projects.
+This repository is an independent consumer-GPU reproduction and engineering log, not an official release of those projects.
 
 ---
 
 ## License
 
-MIT (code in this repository). Dataset licenses remain with THINGS-EEG2 / upstream sources.
+MIT (code in this repository). Dataset and upstream model licenses remain with their respective authors.

@@ -11,14 +11,29 @@ E:/
 **/things-eeg2/
 **/cache/
 *.npy
+*.npz
+*.h5
+*.hdf5
+*.zip
+*.tar
+*.tar.gz
 *.part
 
 # model weights (regenerate via scripts)
 *.pt
 *.pth
 *.ckpt
+*.safetensors
+*.onnx
+*.bin
 reports/CHAMPION.pt
 reports/*.pt
+
+# secrets & environment
+.env
+.env.*
+*.pem
+*.key
 
 # noisy run logs
 reports/*.log
